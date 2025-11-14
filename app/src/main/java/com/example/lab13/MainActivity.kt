@@ -4,19 +4,20 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.lab13.ui.theme.Lab13Theme
-import androidx.compose.ui.tooling.preview.Preview
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,7 +26,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             Lab13Theme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Ejercicio1AnimatedVisibility(
+                    Ejercicio2Color(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -35,9 +36,16 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Ejercicio1AnimatedVisibility(modifier: Modifier = Modifier) {
+fun Ejercicio2Color(modifier: Modifier = Modifier) {
 
-    var visible by remember { mutableStateOf(false) }
+    // Estado para cambiar entre azul y verde
+    var isGreen by remember { mutableStateOf(false) }
+
+    // Animación del color
+    val animatedColor by animateColorAsState(
+        targetValue = if (isGreen) Color.Green else Color.Blue,
+        animationSpec = tween(durationMillis = 800)
+    )
 
     Column(
         modifier = modifier
@@ -47,35 +55,26 @@ fun Ejercicio1AnimatedVisibility(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center
     ) {
 
-        Button(onClick = { visible = !visible }) {
-            Text(if (visible) "Ocultar" else "Mostrar")
+        // Botón para cambiar el color
+        Button(onClick = { isGreen = !isGreen }) {
+            Text("Cambiar color")
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(30.dp))
 
-        // Animación de visibilidad con fadeIn / fadeOut
-        // ...
-        AnimatedVisibility(
-            visible = visible,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            Box(
-                // La corrección está aquí, dentro de los paréntesis de Box
-                modifier = Modifier
-                    .size(150.dp)
-                    .background(Color.Red) // <-- Se movió aquí para encadenarse al Modifier
-            )
-        }
-// ...
-
+        // Cuadro que cambia de color animado
+        Box(
+            modifier = Modifier
+                .size(160.dp)
+                .background(animatedColor)
+        )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun PreviewEjercicio1() {
+fun PreviewEjercicio2() {
     Lab13Theme {
-        Ejercicio1AnimatedVisibility()
+        Ejercicio2Color()
     }
 }
